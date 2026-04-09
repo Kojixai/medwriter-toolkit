@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedWriter Toolkit</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #eeecea;
+      --border: #dddbd6;
+      --ink: #1a1814;
+      --ink2: #5a5750;
+      --accent: #c8401a;
+      --accent-light: #fdf0ec;
+      --accent2: #1a5cc8;
+      --accent2-light: #ecf2fd;
+      --green: #1a7a42;
+      --green-light: #ecfdf2;
+      --amber: #b87a00;
+      --amber-light: #fdf8ec;
+      --radius: 4px;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 14px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-mark {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+
+    header p {
+      font-size: 10px;
+      color: rgba(255,255,255,0.45);
+      font-family: var(--mono);
+      margin-top: 1px;
+    }
+
+    /* ── Nav tabs ── */
+    nav {
+      display: flex;
+      background: var(--ink);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0 8px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      padding: 8px 9px 7px;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-tab:hover { color: rgba(255,255,255,0.75); }
+    .nav-tab.active { color: #fff; border-bottom-color: var(--accent); }
+
+    /* ── Panels ── */
+    .panel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .panel.active { display: flex; }
+
+    .panel-inner {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-inner::-webkit-scrollbar { width: 4px; }
+    .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .panel-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      color: var(--ink2);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-body { padding: 12px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #a83515; }
+    .btn-primary:disabled { background: var(--border); color: var(--ink2); cursor: not-allowed; }
+
+    .btn-secondary { background: var(--accent2); color: #fff; }
+    .btn-secondary:hover { background: #154fa8; }
+    .btn-secondary:disabled { background: var(--border); color: var(--ink2); cursor: not-allowed; }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--border); }
+
+    .btn-sm { padding: 6px 10px; font-size: 11px; width: auto; }
+
+    /* ── Status ── */
+    .status {
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      font-size: 11px;
+      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--ink2);
+      min-height: 34px;
+    }
+
+    .status.success { background: var(--green-light); border-color: var(--green); color: var(--green); }
+    .status.error { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+    .status.info { background: var(--accent2-light); border-color: var(--accent2); color: var(--accent2); }
+    .status.warning { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+    .status.scanning { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+    .spinner {
+      width: 10px; height: 10px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+    /* ── Mode toggle ── */
+    .toggle-row {
+      display: flex;
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      color: var(--ink2);
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* ── Colour swatches ── */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-row label { font-size: 11px; color: var(--ink2); flex: 1; }
+
+    .swatches { display: flex; gap: 5px; }
+
+    .swatch {
+      width: 20px; height: 20px;
+      border-radius: 3px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .swatch.active { border-color: var(--ink); transform: scale(1.15); }
+
+    /* ── Results ── */
+    .result-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .result-group-header {
+      padding: 6px 10px;
+      background: var(--surface2);
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--ink2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-item {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.4;
+    }
+
+    .result-item:last-child { border-bottom: none; }
+
+    .result-bullet { color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 1px; font-size: 10px; }
+
+    .flag-item {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .flag-item:last-child { border-bottom: none; }
+
+    .flag-badge {
+      font-size: 9px;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .flag-badge.error { background: var(--accent-light); color: var(--accent); }
+    .flag-badge.warning { background: var(--amber-light); color: var(--amber); }
+    .flag-badge.info { background: var(--accent2-light); color: var(--accent2); }
+
+    .flag-text { font-size: 11px; color: var(--ink); line-height: 1.4; }
+    .flag-sub { font-size: 10px; color: var(--ink2); margin-top: 2px; font-family: var(--mono); }
+
+    /* ── Stats grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--ink2);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: var(--mono);
+    }
+
+    /* ── Notes template ── */
+    .notes-template-preview {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink2);
+      line-height: 1.7;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink2);
+    }
+
+    .label-row input[type=checkbox] { accent-color: var(--accent); }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--ink2);
+    }
+
+    .empty-icon { font-size: 24px; margin-bottom: 8px; }
+    .empty-state p { font-size: 11px; line-height: 1.5; }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 2px;
+      margin-left: auto;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--ink2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); }
+
+    /* ── Panel footer ── */
+    .panel-footer {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">MW</div>
+  <div>
+    <h1>MedWriter Toolkit</h1>
+    <p>BOLDSCIENCE · PowerPoint Suite</p>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-tab active" onclick="switchTab('refs')">Refs</button>
+  <button class="nav-tab" onclick="switchTab('qc')">QC</button>
+  <button class="nav-tab" onclick="switchTab('abbr')">Abbr</button>
+  <button class="nav-tab" onclick="switchTab('stats')">Stats</button>
+  <button class="nav-tab" onclick="switchTab('notes')">Notes</button>
+</nav>
+
+<!-- ════════════════════════════════════════
+     PANEL 1: REFERENCE COMPILER
+════════════════════════════════════════ -->
+<div class="panel active" id="panel-refs">
+  <div class="panel-inner">
+
+    <div class="card">
+      <div class="card-header">📌 Mode</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="ref-mode-hl" onclick="setRefMode('highlight')">🟡 Highlight</button>
+          <button class="toggle-btn" id="ref-mode-auto" onclick="setRefMode('auto')">🔗 Auto-detect</button>
+        </div>
+        <div id="ref-colour-row" class="swatch-row">
+          <label>Highlight colour:</label>
+          <div class="swatches">
+            <div class="swatch active" style="background:#FFFF00;" data-c="yellow" onclick="setRefColour(this)" title="Yellow"></div>
+            <div class="swatch" style="background:#90EE90;" data-c="green" onclick="setRefColour(this)" title="Green"></div>
+            <div class="swatch" style="background:#ADD8E6;" data-c="cyan" onclick="setRefColour(this)" title="Blue"></div>
+            <div class="swatch" style="background:#FFB6C1;" data-c="magenta" onclick="setRefColour(this)" title="Pink"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="scanRefs()">🔍 Scan Presentation</button>
+    <div class="status" id="ref-status"><div class="dot"></div>Ready — highlight your references then scan</div>
+
+    <div id="ref-results"></div>
+
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-secondary" id="ref-add-btn" onclick="addReferencesSlide()" disabled>
+      ➕ Add / Refresh References Slide
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 2: QC CHECKER
+════════════════════════════════════════ -->
+<div class="panel" id="panel-qc">
+  <div class="panel-inner">
+
+    <div class="card">
+      <div class="card-header">🔎 Checks to run</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:7px;">
+        <label class="label-row"><input type="checkbox" id="qc-placeholder" checked> Placeholder text (TBC, INSERT, Lorem)</label>
+        <label class="label-row"><input type="checkbox" id="qc-orphan" checked> Orphaned abbreviations (used but not defined)</label>
+        <label class="label-row"><input type="checkbox" id="qc-fontsize" checked> Text below 14pt on body slides</label>
+        <label class="label-row"><input type="checkbox" id="qc-nonotes" checked> Slides missing speaker notes</label>
+        <label class="label-row"><input type="checkbox" id="qc-nosource" checked> Data callouts with no source cited</label>
+        <label class="label-row"><input type="checkbox" id="qc-bullets" checked> Inconsistent bullet punctuation</label>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="runQC()">🔎 Run QC Check</button>
+    <div class="status" id="qc-status"><div class="dot"></div>Select checks and run</div>
+
+    <div id="qc-results"></div>
+
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-secondary" id="qc-slide-btn" onclick="addQCSlide()" disabled>
+      📋 Add QC Report Slide
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 3: ABBREVIATIONS BUILDER
+════════════════════════════════════════ -->
+<div class="panel" id="panel-abbr">
+  <div class="panel-inner">
+
+    <div class="card">
+      <div class="card-header">📖 Mode</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="ab-mode-hl" onclick="setAbbrMode('highlight')">🟡 Highlighted abbr.</button>
+          <button class="toggle-btn" id="ab-mode-auto" onclick="setAbbrMode('auto')">🤖 Auto-detect</button>
+        </div>
+        <div id="ab-colour-row" class="swatch-row">
+          <label>Highlight colour:</label>
+          <div class="swatches">
+            <div class="swatch active" style="background:#90EE90;" data-c="green" onclick="setAbbrColour(this)" title="Green"></div>
+            <div class="swatch" style="background:#FFFF00;" data-c="yellow" onclick="setAbbrColour(this)" title="Yellow"></div>
+            <div class="swatch" style="background:#ADD8E6;" data-c="cyan" onclick="setAbbrColour(this)" title="Blue"></div>
+            <div class="swatch" style="background:#FFB6C1;" data-c="magenta" onclick="setAbbrColour(this)" title="Pink"></div>
+          </div>
+        </div>
+        <p style="font-size:10px;color:var(--ink2);line-height:1.5;">
+          Auto-detect finds uppercase acronyms (2–6 letters) used in the deck and flags any that appear without a definition.
+        </p>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="scanAbbr()">🔍 Scan for Abbreviations</button>
+    <div class="status" id="ab-status"><div class="dot"></div>Ready — scan to find abbreviations</div>
+
+    <div id="ab-results"></div>
+
+    <div class="card" id="ab-manual-card" style="display:none;">
+      <div class="card-header">✏️ Add manually</div>
+      <div class="card-body" style="display:flex;gap:6px;">
+        <input type="text" id="ab-key" placeholder="e.g. RCT" style="flex:0 0 70px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:var(--mono);">
+        <input type="text" id="ab-val" placeholder="Randomised controlled trial" style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-family:var(--sans);">
+        <button class="btn btn-ghost btn-sm" onclick="addManualAbbr()">Add</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-secondary" id="ab-add-btn" onclick="addAbbrSlide()" disabled>
+      ➕ Add / Refresh Abbreviations Slide
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 4: DECK STATS
+════════════════════════════════════════ -->
+<div class="panel" id="panel-stats">
+  <div class="panel-inner">
+
+    <button class="btn btn-primary" onclick="runStats()">📊 Analyse Deck</button>
+    <div class="status" id="stats-status"><div class="dot"></div>Click to analyse your presentation</div>
+
+    <div id="stats-results" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="stat-slides">—</div>
+          <div class="stat-label">Total Slides</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-words">—</div>
+          <div class="stat-label">Total Words</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-read">—</div>
+          <div class="stat-label">Read Time</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-present">—</div>
+          <div class="stat-label">Present Time</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-images">—</div>
+          <div class="stat-label">Images</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="stat-notes">—</div>
+          <div class="stat-label">Slides w/ Notes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">📄 Per-slide word count</div>
+        <div id="stats-per-slide" style="max-height:180px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">🔤 Top words used</div>
+        <div class="card-body" id="stats-topwords" style="font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--ink2);"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL 5: SPEAKER NOTES
+════════════════════════════════════════ -->
+<div class="panel" id="panel-notes">
+  <div class="panel-inner">
+
+    <div class="card">
+      <div class="card-header">📝 Notes template</div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+        <p style="font-size:11px;color:var(--ink2);line-height:1.5;">Choose which fields to include in the scaffolded notes template added to each empty slide.</p>
+        <div class="notes-template-preview">
+          <div id="notes-preview-text">Key message: ___<br>Supporting data: ___<br>Reference: ___<br>Presenter tip: ___</div>
+        </div>
+        <label class="label-row"><input type="checkbox" id="nt-keymsg" checked onchange="updateNotesPreview()"> Key message</label>
+        <label class="label-row"><input type="checkbox" id="nt-data" checked onchange="updateNotesPreview()"> Supporting data</label>
+        <label class="label-row"><input type="checkbox" id="nt-ref" checked onchange="updateNotesPreview()"> Reference</label>
+        <label class="label-row"><input type="checkbox" id="nt-tip" checked onchange="updateNotesPreview()"> Presenter tip</label>
+        <label class="label-row"><input type="checkbox" id="nt-action"> Action / follow-up</label>
+        <label class="label-row"><input type="checkbox" id="nt-time"> Timing (mins)</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">🎯 Apply to</div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="nt-mode-empty" onclick="setNotesMode('empty')">Empty slides only</button>
+          <button class="toggle-btn" id="nt-mode-all" onclick="setNotesMode('all')">All slides</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="scanNotes()">🔍 Scan Notes</button>
+    <div class="status" id="notes-status"><div class="dot"></div>Scan to see which slides need notes</div>
+
+    <div id="notes-results"></div>
+
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-secondary" id="notes-apply-btn" onclick="applyNoteTemplates()" disabled>
+      ✍️ Apply Note Templates
+    </button>
+  </div>
+</div>
+
+
+<script>
+// ════════════════════════════════════════
+// GLOBALS
+// ════════════════════════════════════════
+let refMode = 'highlight';
+let refColour = 'yellow';
+let abbrMode = 'highlight';
+let abbrColour = 'green';
+let notesMode = 'empty';
+
+let foundRefs = {};       // { slideNum: [strings] }
+let foundAbbr = {};       // { ABBR: fullForm or '' }
+let qcFlags = [];         // [{slide, type, severity, message, detail}]
+let notesMissing = [];    // [slideIndex]
+
+const COLOUR_RANGES = {
+  yellow:  { r:[200,255], g:[200,255], b:[0,120] },
+  green:   { r:[0,120],  g:[160,255], b:[0,160] },
+  cyan:    { r:[0,180],  g:[180,255], b:[180,255] },
+  magenta: { r:[180,255], g:[80,200], b:[140,230] },
+};
+
+function hexToRgb(hex) {
+  if (!hex || hex === 'transparent' || hex === '') return null;
+  hex = hex.replace('#','');
+  if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+  const n = parseInt(hex,16);
+  if (isNaN(n)) return null;
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+
+function colourMatches(hex, key) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return false;
+  const r = COLOUR_RANGES[key];
+  return rgb.r>=r.r[0]&&rgb.r<=r.r[1]&&rgb.g>=r.g[0]&&rgb.g<=r.g[1]&&rgb.b>=r.b[0]&&rgb.b<=r.b[1];
+}
+
+function escHtml(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function setStatus(id, msg, type='') {
+  const el = document.getElementById(id);
+  el.className = 'status ' + type;
+  if (type==='scanning') el.innerHTML = `<div class="spinner"></div>${escHtml(msg)}`;
+  else el.innerHTML = `<div class="dot"></div>${escHtml(msg)}`;
+}
+
+// ════════════════════════════════════════
+// TAB NAVIGATION
+// ════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ════════════════════════════════════════
+// PANEL 1: REFERENCES
+// ════════════════════════════════════════
+function setRefMode(m) {
+  refMode = m;
+  document.getElementById('ref-mode-hl').classList.toggle('active', m==='highlight');
+  document.getElementById('ref-mode-auto').classList.toggle('active', m==='auto');
+  document.getElementById('ref-colour-row').style.display = m==='highlight' ? 'flex' : 'none';
+}
+
+function setRefColour(el) {
+  document.querySelectorAll('#ref-colour-row .swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  refColour = el.dataset.c;
+}
+
+function isUrl(t) { return /https?:\/\/\S+/.test(t) || /www\.\S+\.[a-z]{2,}/.test(t); }
+function isSource(t) { return /^(source|ref|reference|cite|citation|credit|from|via|data from|adapted from)[\s:]/i.test(t.trim()); }
+
+async function scanRefs() {
+  foundRefs = {};
+  document.getElementById('ref-add-btn').disabled = true;
+  document.getElementById('ref-results').innerHTML = '';
+  setStatus('ref-status','Scanning slides...','scanning');
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      for (let i=0; i<slides.items.length; i++) {
+        const slide = slides.items[i];
+        const shapes = slide.shapes;
+        shapes.load('items');
+        await ctx.sync();
+
+        const slideRefs = [];
+
+        for (const shape of shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (!tf.hasText) continue;
+
+            const tr = tf.textRange;
+            tr.load('paragraphs');
+            await ctx.sync();
+
+            for (const para of tr.paragraphs.items) {
+              para.load('runs,text');
+              await ctx.sync();
+
+              if (refMode === 'highlight') {
+                for (const run of para.runs.items) {
+                  run.font.load('highlightColor');
+                  await ctx.sync();
+                  if (run.font.highlightColor && colourMatches(run.font.highlightColor, refColour)) {
+                    run.load('text');
+                    await ctx.sync();
+                    const t = run.text.trim();
+                    if (t) slideRefs.push(t);
+                  }
+                }
+              } else {
+                const t = para.text.trim();
+                if (t && (isUrl(t) || isSource(t))) slideRefs.push(t);
+              }
+            }
+          } catch(e) {}
+        }
+
+        if (slideRefs.length > 0) {
+          foundRefs[i+1] = [...new Set(slideRefs)];
+        }
+      }
+    });
+
+    renderRefResults();
+  } catch(e) {
+    setStatus('ref-status','Error: '+e.message,'error');
+  }
+}
+
+function renderRefResults() {
+  const container = document.getElementById('ref-results');
+  const nums = Object.keys(foundRefs).map(Number).sort((a,b)=>a-b);
+  const total = nums.reduce((s,n)=>s+foundRefs[n].length,0);
+
+  if (total === 0) {
+    setStatus('ref-status','No references found','error');
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🤷</div><p>Nothing found.<br>${refMode==='highlight'?'Highlight your references in the chosen colour first.':'Try highlight mode for more control.'}</p></div>`;
+    return;
+  }
+
+  setStatus('ref-status',`Found ${total} reference${total>1?'s':''} across ${nums.length} slide${nums.length>1?'s':''}`, 'success');
+  document.getElementById('ref-add-btn').disabled = false;
+
+  container.innerHTML = nums.map(n => `
+    <div class="result-group">
+      <div class="result-group-header">Slide ${n} <span class="badge">${foundRefs[n].length}</span></div>
+      ${foundRefs[n].map(r=>`
+        <div class="result-item"><span class="result-bullet">▸</span><span>${escHtml(r)}</span></div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+async function addReferencesSlide() {
+  const nums = Object.keys(foundRefs).map(Number).sort((a,b)=>a-b);
+  if (!nums.length) return;
+
+  setStatus('ref-status','Building references slide...','scanning');
+  document.getElementById('ref-add-btn').disabled = true;
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const pres = ctx.presentation;
+      const slides = pres.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      // Check if last slide is already a references slide and delete it
+      if (slides.items.length > 0) {
+        const last = slides.items[slides.items.length-1];
+        last.shapes.load('items');
+        await ctx.sync();
+        for (const shape of last.shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (tf.hasText) {
+              tf.textRange.load('text');
+              await ctx.sync();
+              if (tf.textRange.text.trim().toLowerCase() === 'references') {
+                last.delete();
+                await ctx.sync();
+                break;
+              }
+            }
+          } catch(e) {}
+        }
+      }
+
+      // Build content
+      let content = '';
+      for (const n of nums) {
+        content += `Slide ${n}\n`;
+        foundRefs[n].forEach(r => { content += `\u2022 ${r}\n`; });
+        content += '\n';
+      }
+
+      const newSlide = pres.slides.add();
+      await ctx.sync();
+
+      const title = newSlide.shapes.addTextBox('References', {left:40,top:30,width:640,height:50});
+      title.textFrame.textRange.font.size = 22;
+      title.textFrame.textRange.font.bold = true;
+
+      const body = newSlide.shapes.addTextBox(content.trim(), {left:40,top:90,width:640,height:420});
+      body.textFrame.textRange.font.size = 11;
+      await ctx.sync();
+    });
+
+    setStatus('ref-status','References slide added ✓','success');
+    document.getElementById('ref-add-btn').disabled = false;
+  } catch(e) {
+    setStatus('ref-status','Error: '+e.message,'error');
+    document.getElementById('ref-add-btn').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════
+// PANEL 2: QC CHECKER
+// ════════════════════════════════════════
+const PLACEHOLDERS = ['tbc','tbd','insert','lorem','ipsum','[placeholder]','xxx','todo','to do','to be confirmed','to be added','[insert','(insert'];
+const COMMON_WORDS = new Set(['the','and','of','in','a','to','is','for','with','that','this','was','are','as','at','by','be','or','an','on','it','its','we','our','has','have','from','were','their','been','not','but','all','can','which','who','more','also','new','than','when','will','one','data','may','per','over','study','patients','treatment','results','clinical','medical','between','after','significant','high','low','years','rate','compared']);
+
+async function runQC() {
+  qcFlags = [];
+  document.getElementById('qc-results').innerHTML = '';
+  document.getElementById('qc-slide-btn').disabled = true;
+  setStatus('qc-status','Running QC checks...','scanning');
+
+  const chkPlaceholder = document.getElementById('qc-placeholder').checked;
+  const chkOrphan      = document.getElementById('qc-orphan').checked;
+  const chkFontsize    = document.getElementById('qc-fontsize').checked;
+  const chkNoNotes     = document.getElementById('qc-nonotes').checked;
+  const chkNoSource    = document.getElementById('qc-nosource').checked;
+  const chkBullets     = document.getElementById('qc-bullets').checked;
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      const definedAbbr = new Set();
+      const usedAbbr = new Set();
+
+      for (let i=0; i<slides.items.length; i++) {
+        const slide = slides.items[i];
+        const slideNum = i+1;
+        const shapes = slide.shapes;
+        shapes.load('items');
+        await ctx.sync();
+
+        let slideText = '';
+        let bulletEndings = [];
+
+        for (const shape of shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (!tf.hasText) continue;
+
+            const tr = tf.textRange;
+            tr.load('paragraphs,text');
+            await ctx.sync();
+
+            slideText += ' ' + tr.text;
+
+            for (const para of tr.paragraphs.items) {
+              para.load('text,runs');
+              await ctx.sync();
+              const ptext = para.text.trim();
+              if (!ptext) continue;
+
+              // Placeholder check
+              if (chkPlaceholder) {
+                const lower = ptext.toLowerCase();
+                const found = PLACEHOLDERS.find(p => lower.includes(p));
+                if (found) {
+                  qcFlags.push({slide:slideNum, type:'Placeholder', severity:'error',
+                    message:`Contains placeholder text`, detail:`"${ptext.substring(0,60)}${ptext.length>60?'…':''}"`});
+                }
+              }
+
+              // Bullet punctuation
+              if (chkBullets && ptext.length > 5) {
+                const lastChar = ptext[ptext.length-1];
+                bulletEndings.push(lastChar);
+              }
+
+              // Font size check
+              if (chkFontsize) {
+                for (const run of para.runs.items) {
+                  run.font.load('size');
+                  await ctx.sync();
+                  if (run.font.size && run.font.size < 14 && run.font.size > 0) {
+                    run.load('text');
+                    await ctx.sync();
+                    if (run.text.trim().length > 3) {
+                      qcFlags.push({slide:slideNum, type:'Font Size', severity:'warning',
+                        message:`Text at ${run.font.size}pt (below 14pt)`,
+                        detail:`"${run.text.trim().substring(0,50)}"`});
+                      break;
+                    }
+                  }
+                }
+              }
+
+              // Abbreviation tracking
+              if (chkOrphan) {
+                const abbrDefs = ptext.match(/\b([A-Z]{2,6})\b\s*\(([^)]{5,60})\)/g);
+                if (abbrDefs) {
+                  abbrDefs.forEach(d => {
+                    const m = d.match(/\b([A-Z]{2,6})\b/);
+                    if (m) definedAbbr.add(m[1]);
+                  });
+                }
+                const used = ptext.match(/\b[A-Z]{2,6}\b/g);
+                if (used) used.forEach(a => usedAbbr.add(a));
+              }
+            }
+
+            // Bullet punctuation consistency
+            if (chkBullets && bulletEndings.length >= 3) {
+              const hasStop = bulletEndings.some(e => e === '.');
+              const noStop = bulletEndings.some(e => e !== '.' && e !== ':');
+              if (hasStop && noStop) {
+                qcFlags.push({slide:slideNum, type:'Punctuation', severity:'warning',
+                  message:'Inconsistent bullet punctuation', detail:'Mix of full stops and no stops on this slide'});
+              }
+            }
+
+          } catch(e) {}
+        }
+
+        // No source check — look for % or data callouts without "source"
+        if (chkNoSource && slideText) {
+          if (/\d+%|\bp\s*[<>=]/.test(slideText) && !/source|ref\.|reference/i.test(slideText)) {
+            qcFlags.push({slide:slideNum, type:'No Source', severity:'warning',
+              message:'Data/statistics with no source cited', detail:'Slide contains % or p-values but no source reference'});
+          }
+        }
+
+        // No speaker notes
+        if (chkNoNotes) {
+          try {
+            const notes = slide.notes;
+            notes.body.load('text');
+            await ctx.sync();
+            if (!notes.body.text || notes.body.text.trim().length < 5) {
+              qcFlags.push({slide:slideNum, type:'No Notes', severity:'info',
+                message:'No speaker notes', detail:'This slide has no notes added'});
+            }
+          } catch(e) {}
+        }
+      }
+
+      // Orphaned abbreviations
+      if (chkOrphan) {
+        usedAbbr.forEach(a => {
+          if (!definedAbbr.has(a) && !COMMON_WORDS.has(a.toLowerCase()) && a.length >= 2) {
+            qcFlags.push({slide:'—', type:'Orphan Abbr.', severity:'warning',
+              message:`"${a}" used but never defined`, detail:'Abbreviation appears without a bracketed definition'});
+          }
+        });
+      }
+    });
+
+    renderQCResults();
+  } catch(e) {
+    setStatus('qc-status','Error: '+e.message,'error');
+  }
+}
+
+function renderQCResults() {
+  const container = document.getElementById('qc-results');
+  const errors = qcFlags.filter(f=>f.severity==='error');
+  const warnings = qcFlags.filter(f=>f.severity==='warning');
+  const infos = qcFlags.filter(f=>f.severity==='info');
+
+  if (qcFlags.length === 0) {
+    setStatus('qc-status','✓ No issues found — deck looks clean','success');
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>All selected checks passed!</p></div>`;
+    return;
+  }
+
+  const sev = errors.length>0?'error':warnings.length>0?'warning':'info';
+  setStatus('qc-status',`${errors.length} error${errors.length!==1?'s':''}, ${warnings.length} warning${warnings.length!==1?'s':''}`,sev);
+  document.getElementById('qc-slide-btn').disabled = false;
+
+  const grouped = {};
+  qcFlags.forEach(f => {
+    const key = f.slide;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(f);
+  });
+
+  container.innerHTML = Object.keys(grouped).sort((a,b)=>{
+    if (a==='—') return 1;
+    if (b==='—') return -1;
+    return Number(a)-Number(b);
+  }).map(slide => `
+    <div class="result-group">
+      <div class="result-group-header">
+        ${slide==='—'?'Deck-level':'Slide '+slide}
+        <span class="badge">${grouped[slide].length}</span>
+      </div>
+      ${grouped[slide].map(f=>`
+        <div class="flag-item">
+          <span class="flag-badge ${f.severity}">${escHtml(f.type)}</span>
+          <div>
+            <div class="flag-text">${escHtml(f.message)}</div>
+            <div class="flag-sub">${escHtml(f.detail)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+async function addQCSlide() {
+  if (!qcFlags.length) return;
+  setStatus('qc-status','Adding QC report slide...','scanning');
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const pres = ctx.presentation;
+      const slides = pres.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      const errors = qcFlags.filter(f=>f.severity==='error').length;
+      const warnings = qcFlags.filter(f=>f.severity==='warning').length;
+
+      let content = `QC Summary: ${errors} error(s), ${warnings} warning(s)\n\n`;
+      qcFlags.forEach(f => {
+        content += `[${f.type.toUpperCase()}] Slide ${f.slide}: ${f.message}\n`;
+        if (f.detail) content += `  ${f.detail}\n`;
+      });
+
+      const newSlide = pres.slides.add();
+      await ctx.sync();
+
+      const title = newSlide.shapes.addTextBox('QC Report', {left:40,top:30,width:640,height:50});
+      title.textFrame.textRange.font.size = 22;
+      title.textFrame.textRange.font.bold = true;
+
+      const body = newSlide.shapes.addTextBox(content.trim(), {left:40,top:90,width:640,height:420});
+      body.textFrame.textRange.font.size = 10;
+      await ctx.sync();
+    });
+
+    setStatus('qc-status','QC report slide added ✓','success');
+  } catch(e) {
+    setStatus('qc-status','Error: '+e.message,'error');
+  }
+}
+
+// ════════════════════════════════════════
+// PANEL 3: ABBREVIATIONS
+// ════════════════════════════════════════
+function setAbbrMode(m) {
+  abbrMode = m;
+  document.getElementById('ab-mode-hl').classList.toggle('active', m==='highlight');
+  document.getElementById('ab-mode-auto').classList.toggle('active', m==='auto');
+  document.getElementById('ab-colour-row').style.display = m==='highlight'?'flex':'none';
+}
+
+function setAbbrColour(el) {
+  document.querySelectorAll('#ab-colour-row .swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  abbrColour = el.dataset.c;
+}
+
+const COMMON_ABBR_IGNORE = new Set(['USA','UK','EU','THE','AND','FOR','BUT','NOT','CAN','MAY','WILL','ARE','WAS','HAS','HAVE','ALL','ONE','TWO','NEW','OLD']);
+
+async function scanAbbr() {
+  foundAbbr = {};
+  document.getElementById('ab-results').innerHTML = '';
+  document.getElementById('ab-add-btn').disabled = true;
+  document.getElementById('ab-manual-card').style.display = 'none';
+  setStatus('ab-status','Scanning for abbreviations...','scanning');
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      const defined = {}; // ABBR -> full form
+
+      for (const slide of slides.items) {
+        const shapes = slide.shapes;
+        shapes.load('items');
+        await ctx.sync();
+
+        for (const shape of shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (!tf.hasText) continue;
+
+            const tr = tf.textRange;
+            tr.load('paragraphs');
+            await ctx.sync();
+
+            for (const para of tr.paragraphs.items) {
+              para.load('runs,text');
+              await ctx.sync();
+
+              if (abbrMode === 'highlight') {
+                for (const run of para.runs.items) {
+                  run.font.load('highlightColor');
+                  await ctx.sync();
+                  if (run.font.highlightColor && colourMatches(run.font.highlightColor, abbrColour)) {
+                    run.load('text');
+                    await ctx.sync();
+                    const t = run.text.trim();
+                    if (t && /^[A-Z]{2,6}$/.test(t)) {
+                      if (!foundAbbr[t]) foundAbbr[t] = '';
+                    }
+                  }
+                }
+              } else {
+                // Auto: find "Full Form (ABBR)" patterns
+                const text = para.text;
+                const defs = [...text.matchAll(/([A-Za-z][a-z\s]{3,50})\s*\(([A-Z]{2,6})\)/g)];
+                defs.forEach(m => { defined[m[2]] = m[1].trim(); });
+
+                // Collect standalone uppercase
+                const standalone = text.match(/\b[A-Z]{2,6}\b/g) || [];
+                standalone.forEach(a => {
+                  if (!COMMON_ABBR_IGNORE.has(a) && !foundAbbr[a]) {
+                    foundAbbr[a] = defined[a] || '';
+                  }
+                });
+              }
+            }
+          } catch(e) {}
+        }
+      }
+
+      // Fill in definitions we found
+      Object.keys(defined).forEach(k => { if (foundAbbr[k] !== undefined) foundAbbr[k] = defined[k]; });
+    });
+
+    renderAbbrResults();
+  } catch(e) {
+    setStatus('ab-status','Error: '+e.message,'error');
+  }
+}
+
+function renderAbbrResults() {
+  const container = document.getElementById('ab-results');
+  const keys = Object.keys(foundAbbr).sort();
+
+  if (!keys.length) {
+    setStatus('ab-status','No abbreviations found','error');
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🤷</div><p>No abbreviations found.<br>Try auto-detect mode or highlight abbreviations.</p></div>`;
+    return;
+  }
+
+  const undefined_ = keys.filter(k=>!foundAbbr[k]);
+  const defined_ = keys.filter(k=>foundAbbr[k]);
+
+  setStatus('ab-status',`${keys.length} abbreviation${keys.length!==1?'s':''} found (${undefined_.length} undefined)`,'success');
+  document.getElementById('ab-add-btn').disabled = false;
+  document.getElementById('ab-manual-card').style.display = 'block';
+
+  container.innerHTML = `
+    <div class="result-group">
+      <div class="result-group-header">Abbreviations <span class="badge">${keys.length}</span></div>
+      ${keys.map(k => `
+        <div class="result-item" id="ab-row-${k}" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="result-bullet">▸</span>
+            <span style="font-family:var(--mono);font-weight:600;">${escHtml(k)}</span>
+          </div>
+          <input type="text" value="${escHtml(foundAbbr[k])}" placeholder="Full form…"
+            onchange="foundAbbr['${k}']=this.value"
+            style="flex:1;max-width:160px;margin-left:8px;padding:3px 6px;border:1px solid var(--border);border-radius:var(--radius);font-size:11px;font-family:var(--sans);background:var(--bg);">
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function addManualAbbr() {
+  const k = document.getElementById('ab-key').value.trim().toUpperCase();
+  const v = document.getElementById('ab-val').value.trim();
+  if (!k) return;
+  foundAbbr[k] = v;
+  document.getElementById('ab-key').value = '';
+  document.getElementById('ab-val').value = '';
+  renderAbbrResults();
+}
+
+async function addAbbrSlide() {
+  const keys = Object.keys(foundAbbr).sort();
+  if (!keys.length) return;
+
+  setStatus('ab-status','Building abbreviations slide...','scanning');
+  document.getElementById('ab-add-btn').disabled = true;
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const pres = ctx.presentation;
+      const slides = pres.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      // Remove existing abbr slide
+      if (slides.items.length > 0) {
+        const last = slides.items[slides.items.length-1];
+        last.shapes.load('items');
+        await ctx.sync();
+        for (const shape of last.shapes.items) {
+          try {
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (tf.hasText) {
+              tf.textRange.load('text');
+              await ctx.sync();
+              const t = tf.textRange.text.trim().toLowerCase();
+              if (t === 'abbreviations' || t === 'list of abbreviations') {
+                last.delete();
+                await ctx.sync();
+                break;
+              }
+            }
+          } catch(e) {}
+        }
+      }
+
+      const content = keys.map(k => `${k}${foundAbbr[k] ? `, ${foundAbbr[k]}` : ''}`).join('\n');
+
+      const newSlide = pres.slides.add();
+      await ctx.sync();
+
+      const title = newSlide.shapes.addTextBox('Abbreviations', {left:40,top:30,width:640,height:50});
+      title.textFrame.textRange.font.size = 22;
+      title.textFrame.textRange.font.bold = true;
+
+      const body = newSlide.shapes.addTextBox(content, {left:40,top:90,width:640,height:420});
+      body.textFrame.textRange.font.size = 11;
+      await ctx.sync();
+    });
+
+    setStatus('ab-status','Abbreviations slide added ✓','success');
+    document.getElementById('ab-add-btn').disabled = false;
+  } catch(e) {
+    setStatus('ab-status','Error: '+e.message,'error');
+    document.getElementById('ab-add-btn').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════
+// PANEL 4: STATS
+// ════════════════════════════════════════
+async function runStats() {
+  setStatus('stats-status','Analysing deck...','scanning');
+  document.getElementById('stats-results').style.display = 'none';
+
+  try {
+    let totalSlides=0, totalWords=0, totalImages=0, slidesWithNotes=0;
+    const perSlide = [];
+    const wordFreq = {};
+
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+      totalSlides = slides.items.length;
+
+      for (let i=0; i<slides.items.length; i++) {
+        const slide = slides.items[i];
+        const shapes = slide.shapes;
+        shapes.load('items');
+        await ctx.sync();
+
+        let slideWords = 0;
+        let slideText = '';
+
+        for (const shape of shapes.items) {
+          try {
+            // Count images
+            shape.load('type');
+            await ctx.sync();
+            if (shape.type === 'Picture' || shape.type === 13) totalImages++;
+
+            const tf = shape.textFrame;
+            tf.load('hasText');
+            await ctx.sync();
+            if (tf.hasText) {
+              tf.textRange.load('text');
+              await ctx.sync();
+              const t = tf.textRange.text.trim();
+              if (t) {
+                slideText += ' ' + t;
+                const words = t.split(/\s+/).filter(w=>w.length>0);
+                slideWords += words.length;
+              }
+            }
+          } catch(e) {}
+        }
+
+        // Word frequency
+        slideText.toLowerCase().split(/\W+/).forEach(w => {
+          if (w.length > 3 && !COMMON_WORDS.has(w)) {
+            wordFreq[w] = (wordFreq[w]||0)+1;
+          }
+        });
+
+        totalWords += slideWords;
+        perSlide.push({n:i+1, words:slideWords});
+
+        // Notes
+        try {
+          const notes = slide.notes;
+          notes.body.load('text');
+          await ctx.sync();
+          if (notes.body.text && notes.body.text.trim().length > 5) slidesWithNotes++;
+        } catch(e) {}
+      }
+    });
+
+    // Top words
+    const topWords = Object.entries(wordFreq).sort((a,b)=>b[1]-a[1]).slice(0,15);
+    const readMins = Math.ceil(totalWords/200);
+    const presentMins = Math.ceil(totalSlides*1.5);
+
+    document.getElementById('stat-slides').textContent = totalSlides;
+    document.getElementById('stat-words').textContent = totalWords.toLocaleString();
+    document.getElementById('stat-read').textContent = readMins+'m';
+    document.getElementById('stat-present').textContent = '~'+presentMins+'m';
+    document.getElementById('stat-images').textContent = totalImages;
+    document.getElementById('stat-notes').textContent = slidesWithNotes+'/'+totalSlides;
+
+    const maxW = Math.max(...perSlide.map(s=>s.words),1);
+    document.getElementById('stats-per-slide').innerHTML = perSlide.map(s=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--border);">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--ink2);width:50px;">Slide ${s.n}</span>
+        <div style="flex:1;background:var(--surface2);border-radius:2px;height:6px;overflow:hidden;">
+          <div style="height:100%;width:${Math.round((s.words/maxW)*100)}%;background:var(--accent);border-radius:2px;"></div>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--ink2);width:40px;text-align:right;">${s.words}w</span>
+      </div>
+    `).join('');
+
+    document.getElementById('stats-topwords').innerHTML = topWords.map(([w,c])=>
+      `<span style="margin-right:12px;">${escHtml(w)} <strong style="color:var(--accent);">${c}</strong></span>`
+    ).join('');
+
+    setStatus('stats-status',`Analysis complete — ${totalSlides} slides, ${totalWords.toLocaleString()} words`,'success');
+    document.getElementById('stats-results').style.display = 'flex';
+    document.getElementById('stats-results').style.flexDirection = 'column';
+    document.getElementById('stats-results').style.gap = '10px';
+
+  } catch(e) {
+    setStatus('stats-status','Error: '+e.message,'error');
+  }
+}
+
+// ════════════════════════════════════════
+// PANEL 5: SPEAKER NOTES
+// ════════════════════════════════════════
+function setNotesMode(m) {
+  notesMode = m;
+  document.getElementById('nt-mode-empty').classList.toggle('active', m==='empty');
+  document.getElementById('nt-mode-all').classList.toggle('active', m==='all');
+}
+
+function updateNotesPreview() {
+  const fields = [
+    {id:'nt-keymsg', label:'Key message'},
+    {id:'nt-data',   label:'Supporting data'},
+    {id:'nt-ref',    label:'Reference'},
+    {id:'nt-tip',    label:'Presenter tip'},
+    {id:'nt-action', label:'Action / follow-up'},
+    {id:'nt-time',   label:'Timing (mins)'},
+  ];
+  const active = fields.filter(f=>document.getElementById(f.id).checked);
+  document.getElementById('notes-preview-text').innerHTML =
+    active.map(f=>`${f.label}: ___`).join('<br>') || '(no fields selected)';
+}
+
+function buildNoteTemplate() {
+  const fields = [
+    {id:'nt-keymsg', label:'Key message'},
+    {id:'nt-data',   label:'Supporting data'},
+    {id:'nt-ref',    label:'Reference'},
+    {id:'nt-tip',    label:'Presenter tip'},
+    {id:'nt-action', label:'Action / follow-up'},
+    {id:'nt-time',   label:'Timing (mins)'},
+  ];
+  return fields.filter(f=>document.getElementById(f.id).checked)
+               .map(f=>`${f.label}: `).join('\n');
+}
+
+async function scanNotes() {
+  notesMissing = [];
+  document.getElementById('notes-results').innerHTML = '';
+  document.getElementById('notes-apply-btn').disabled = true;
+  setStatus('notes-status','Scanning speaker notes...','scanning');
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      for (let i=0; i<slides.items.length; i++) {
+        try {
+          const notes = slides.items[i].notes;
+          notes.body.load('text');
+          await ctx.sync();
+          const hasNotes = notes.body.text && notes.body.text.trim().length > 5;
+          if (!hasNotes) notesMissing.push(i+1);
+        } catch(e) {
+          notesMissing.push(i+1);
+        }
+      }
+    });
+
+    renderNotesResults();
+  } catch(e) {
+    setStatus('notes-status','Error: '+e.message,'error');
+  }
+}
+
+function renderNotesResults() {
+  const container = document.getElementById('notes-results');
+
+  if (!notesMissing.length) {
+    setStatus('notes-status','All slides have speaker notes ✓','success');
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>Every slide already has speaker notes.</p></div>`;
+    return;
+  }
+
+  const target = notesMode === 'empty' ? notesMissing : ['all slides'];
+  setStatus('notes-status',`${notesMissing.length} slide${notesMissing.length!==1?'s':''} missing notes`,'warning');
+  document.getElementById('notes-apply-btn').disabled = false;
+
+  container.innerHTML = `
+    <div class="result-group">
+      <div class="result-group-header">Slides without notes <span class="badge">${notesMissing.length}</span></div>
+      ${notesMissing.map(n=>`
+        <div class="result-item"><span class="result-bullet">▸</span>Slide ${n}</div>
+      `).join('')}
+    </div>
+  `;
+}
+
+async function applyNoteTemplates() {
+  const template = buildNoteTemplate();
+  if (!template) { setStatus('notes-status','Select at least one field','error'); return; }
+
+  setStatus('notes-status','Applying note templates...','scanning');
+  document.getElementById('notes-apply-btn').disabled = true;
+
+  try {
+    await PowerPoint.run(async ctx => {
+      const slides = ctx.presentation.slides;
+      slides.load('items');
+      await ctx.sync();
+
+      for (let i=0; i<slides.items.length; i++) {
+        const shouldApply = notesMode === 'all' || notesMissing.includes(i+1);
+        if (!shouldApply) continue;
+
+        try {
+          const notes = slides.items[i].notes;
+          notes.body.load('text');
+          await ctx.sync();
+
+          const existing = notes.body.text ? notes.body.text.trim() : '';
+          const newText = existing ? existing + '\n\n---\n' + template : template;
+
+          // Set notes text via paragraphs
+          notes.body.paragraphs.load('items');
+          await ctx.sync();
+
+          // Clear and rewrite
+          const range = notes.body.getRange();
+          range.insertText(newText, 'Replace');
+          await ctx.sync();
+        } catch(e) {}
+      }
+    });
+
+    setStatus('notes-status','Note templates applied ✓','success');
+    document.getElementById('notes-apply-btn').disabled = false;
+  } catch(e) {
+    setStatus('notes-status','Error: '+e.message,'error');
+    document.getElementById('notes-apply-btn').disabled = false;
+  }
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+Office.onReady(() => {
+  console.log('MedWriter Toolkit ready');
+});
+</script>
+</body>
+</html>
